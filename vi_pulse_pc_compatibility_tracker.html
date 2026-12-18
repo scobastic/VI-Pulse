@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VI Pulse — Educational PC Compatibility Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        midnight: '#090612',
+                        midnightSoft: '#0f0a1d',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090612;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090612;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e1d4f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b21a8;
+        }
+        /* Smooth grid-based accordion expand */
+        .tile-drawer {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tile-drawer.open {
+            grid-template-rows: 1fr;
+        }
+        .tile-drawer-inner {
+            overflow: hidden;
+        }
+        /* Subtle gradient glow on top-ranked cards */
+        .glow-card:hover {
+            box-shadow: 0 0 28px -8px rgba(168, 85, 247, 0.32), 0 0 18px -10px rgba(236, 72, 153, 0.28);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative antialiased selection:bg-fuchsia-500/30 selection:text-pink-100">
+
+    <!-- Ambient Radial Background Blurs -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[42rem] h-[28rem] rounded-full bg-purple-600/20 blur-[120px]"></div>
+        <div class="absolute top-1/3 -left-32 w-[26rem] h-[26rem] rounded-full bg-pink-600/15 blur-[110px]"></div>
+        <div class="absolute bottom-0 -right-24 w-[28rem] h-[28rem] rounded-full bg-fuchsia-600/15 blur-[120px]"></div>
+    </div>
+
+    <!-- Main Centered Container -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+
+        <!-- Centered Hero Header -->
+        <header class="text-center mb-9">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-purple-500/25 backdrop-blur-md text-[11px] font-mono uppercase tracking-widest text-fuchsia-300 mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse"></span>
+                Metadata Only • Educational Demo
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-purple-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
+                VI Pulse
+            </h1>
+            <p class="text-sm sm:text-base text-slate-400 mt-2 max-w-md mx-auto">
+                Educational PC Compatibility Layer Tracker
+            </p>
+
+            <!-- Live Elapsed Counter Since Executable Release -->
+            <div class="mt-6 flex flex-col items-center">
+                <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-fuchsia-300/80 mb-2">
+                    Time Elapsed Since Executable Release
+                </span>
+                <div class="inline-flex items-center gap-1.5 sm:gap-2.5 px-4 sm:px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-md border border-purple-500/25 shadow-lg shadow-purple-950/40">
+                    <div class="flex flex-col items-center min-w-[44px] sm:min-w-[52px]">
+                        <span id="elapsedDays" class="font-mono text-2xl sm:text-3xl font-extrabold leading-none bg-gradient-to-b from-white via-purple-200 to-pink-300 bg-clip-text text-transparent">25</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mt-1">Days</span>
+                    </div>
+                    <span class="font-mono text-xl sm:text-2xl font-bold text-pink-400/70 -mt-3">:</span>
+                    <div class="flex flex-col items-center min-w-[44px] sm:min-w-[52px]">
+                        <span id="elapsedHours" class="font-mono text-2xl sm:text-3xl font-extrabold leading-none bg-gradient-to-b from-white via-purple-200 to-pink-300 bg-clip-text text-transparent">04</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mt-1">Hours</span>
+                    </div>
+                    <span class="font-mono text-xl sm:text-2xl font-bold text-pink-400/70 -mt-3">:</span>
+                    <div class="flex flex-col items-center min-w-[44px] sm:min-w-[52px]">
+                        <span id="elapsedMinutes" class="font-mono text-2xl sm:text-3xl font-extrabold leading-none bg-gradient-to-b from-white via-purple-200 to-pink-300 bg-clip-text text-transparent">05</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mt-1">Min</span>
+                    </div>
+                    <span class="font-mono text-xl sm:text-2xl font-bold text-pink-400/70 -mt-3">:</span>
+                    <div class="flex flex-col items-center min-w-[44px] sm:min-w-[52px]">
+                        <span id="elapsedSeconds" class="font-mono text-2xl sm:text-3xl font-extrabold leading-none bg-gradient-to-b from-white via-purple-200 to-pink-300 bg-clip-text text-transparent">11</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mt-1">Sec</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact KPI Pill Badges -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mt-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 backdrop-blur-md border border-purple-500/20 text-xs">
+                    <span class="text-slate-400">Tracked</span>
+                    <span id="kpiTotal" class="font-mono font-bold text-white">0</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 backdrop-blur-md border border-purple-500/20 text-xs">
+                    <span class="text-slate-400">Top Score</span>
+                    <span id="kpiTopScore" class="font-mono font-bold bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">0%</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 backdrop-blur-md border border-purple-500/20 text-xs">
+                    <span class="text-slate-400">Verified</span>
+                    <span id="kpiVerified" class="font-mono font-bold text-emerald-300">0</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 backdrop-blur-md border border-purple-500/20 text-xs">
+                    <span class="text-slate-400">Avg FPS</span>
+                    <span id="kpiAvgFps" class="font-mono font-bold text-pink-300">0.0</span>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button
+                    id="openModalBtn"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-500 hover:via-fuchsia-500 hover:to-pink-500 text-white text-sm font-semibold shadow-lg shadow-purple-900/40 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Submit Report
+                </button>
+            </div>
+        </header>
+
+        <!-- Compact Centered Filter & Search Bar -->
+        <section class="bg-white/5 backdrop-blur-md border border-purple-500/20 rounded-2xl p-3.5 sm:p-4 mb-6 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-purple-300/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Search projects, layers, GPUs, blockers..."
+                        class="w-full bg-midnight/80 border border-purple-500/20 rounded-xl pl-9 pr-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-pink-500/60 focus:ring-1 focus:ring-pink-500/40 transition"
+                    />
+                </div>
+
+                <!-- Sort Dropdown -->
+                <select
+                    id="sortSelect"
+                    aria-label="Sort projects"
+                    class="bg-midnight/80 border border-purple-500/20 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-pink-500/60 focus:ring-1 focus:ring-pink-500/40 transition shrink-0"
+                >
+                    <option value="score">Sort: Score</option>
+                    <option value="fps">Sort: FPS</option>
+                    <option value="name">Sort: Name</option>
+                </select>
+            </div>
+
+            <!-- Status Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5" id="statusPills">
+                <button data-status="All" class="status-pill px-3 py-1 rounded-full text-xs font-medium transition border bg-gradient-to-r from-purple-600/80 to-pink-600/80 text-white border-pink-400/40">All</button>
+                <button data-status="In-Game" class="status-pill px-3 py-1 rounded-full text-xs font-medium transition border bg-white/5 text-slate-300 border-purple-500/20 hover:border-purple-400/40 hover:text-white">In-Game</button>
+                <button data-status="Menu" class="status-pill px-3 py-1 rounded-full text-xs font-medium transition border bg-white/5 text-slate-300 border-purple-500/20 hover:border-purple-400/40 hover:text-white">Menu</button>
+                <button data-status="Boots" class="status-pill px-3 py-1 rounded-full text-xs font-medium transition border bg-white/5 text-slate-300 border-purple-500/20 hover:border-purple-400/40 hover:text-white">Boots</button>
+                <button data-status="Unconfirmed" class="status-pill px-3 py-1 rounded-full text-xs font-medium transition border bg-white/5 text-slate-300 border-purple-500/20 hover:border-purple-400/40 hover:text-white">Unconfirmed</button>
+            </div>
+        </section>
+
+        <!-- Compact Centered Port Tiles (Leaderboard) -->
+        <section id="tilesList" class="space-y-3">
+            <!-- Populated dynamically -->
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white/5 backdrop-blur-md border border-purple-500/20 rounded-2xl p-10 text-center">
+            <p class="text-sm font-medium text-slate-200">No tracked layers match your filters.</p>
+            <p class="text-xs text-slate-500 mt-1">Try clearing your search or switching back to "All".</p>
+        </div>
+
+        <!-- Clear Custom Reports Utility -->
+        <div class="mt-6 text-center">
+            <button id="clearCustomBtn" class="hidden text-xs font-mono text-slate-500 hover:text-pink-400 transition">
+                Clear custom local reports
+            </button>
+        </div>
+    </main>
+
+    <!-- Submit Report Modal -->
+    <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div id="modalBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+
+        <!-- Glassmorphic Modal Panel -->
+        <div class="relative w-full max-w-lg bg-midnightSoft/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-950/60 p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-lg font-bold bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
+                        Submit Compatibility Report
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Saved locally in your browser's storage (demo only).</p>
+                </div>
+                <button id="closeModalBtn" aria-label="Close modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="reportForm" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Project Name *</label>
+                        <input required id="inName" type="text" placeholder="e.g., Pulse-DX12" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-pink-500/70" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Layer / Method *</label>
+                        <input required id="inLayer" type="text" placeholder="e.g., Vodka, Recomp, CNF/Larp" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-pink-500/70" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Current Status *</label>
+                        <select id="inStatus" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pink-500/70">
+                            <option value="In-Game">In-Game</option>
+                            <option value="Menu">Menu</option>
+                            <option value="Boots">Boots</option>
+                            <option value="Unconfirmed">Unconfirmed</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Verification Level *</label>
+                        <select id="inVerification" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-pink-500/70">
+                            <option value="Self-Reported">Self-Reported</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Unconfirmed">Unconfirmed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-3 sm:col-span-1">
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">GPU Tested *</label>
+                        <input required id="inGpu" type="text" placeholder="RTX 4070" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-pink-500/70" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">FPS *</label>
+                        <input required id="inFps" type="number" step="0.1" min="0" max="300" placeholder="28" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:border-pink-500/70" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Score (0-100) *</label>
+                        <input required id="inScore" type="number" min="0" max="100" placeholder="76" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white font-mono placeholder-slate-600 focus:outline-none focus:border-pink-500/70" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Known Blockers (comma-separated)</label>
+                    <input id="inBlockers" type="text" placeholder="Shader compilation, Lighting artifacts, VRAM ceiling" class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-pink-500/70" />
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Technical Notes</label>
+                    <textarea id="inNotes" rows="3" placeholder="Brief summary of stability, visual parity, or frame pacing..." class="w-full bg-midnight border border-purple-500/25 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-pink-500/70"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-purple-500/20 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 shadow-lg shadow-purple-900/40 transition">
+                        Save Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-xs bg-midnightSoft/95 backdrop-blur-md border border-pink-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-medium">
+        <span class="w-2 h-2 rounded-full bg-pink-400 shrink-0"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- Disclaimer Footer -->
+    <footer class="border-t border-purple-500/15 bg-midnight/80 backdrop-blur-md mt-8">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 text-center">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-purple-300/80">Educational &amp; Non-Commercial Disclaimer</p>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                VI Pulse is a strictly educational metadata tracker. <strong class="text-slate-300">No game files, binaries, leaks, patches, or download links are hosted here.</strong> All entries are community/placeholder telemetry for informational demonstration only and are not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'vi_pulse_custom_reports_v1';
+        const MILESTONES = ['Loads', 'Boots', 'Menu', 'In-Game', 'Playable'];
+
+        const SEED_PROJECTS = [
+            {
+                id: 'vp-aurora',
+                name: 'Aurora-Recomp',
+                layer: 'Recomp',
+                status: 'In-Game',
+                verification: 'Verified',
+                fps: 34.2,
+                gpu: 'RTX 4070 Ti',
+                score: 88,
+                milestonesReached: 5,
+                blockers: ['Async shader stalls', 'Half-res wet reflections'],
+                notes: 'Static recompilation branch reaching steady open-world traversal. Async pipeline caching eliminated most micro-stutters on Ada Lovelace drivers.',
+                updated: '2026-12-16'
+            },
+            {
+                id: 'vp-vodka-vk',
+                name: 'Vodka-VK',
+                layer: 'Vodka',
+                status: 'In-Game',
+                verification: 'Verified',
+                fps: 29.5,
+                gpu: 'RX 7800 XT',
+                score: 82,
+                milestonesReached: 4,
+                blockers: ['Lighting artifacts at dusk', 'VRAM ceiling (12GB+)'],
+                notes: 'Vulkan translation fork with improved RDNA3 wave32 throughput. Indoor global illumination still exhibits minor flicker during weather transitions.',
+                updated: '2026-12-15'
+            },
+            {
+                id: 'vp-larp-dx12',
+                name: 'Larp-DX12',
+                layer: 'CNF/Larp',
+                status: 'Menu',
+                verification: 'Self-Reported',
+                fps: 18.0,
+                gpu: 'RTX 3060',
+                score: 61,
+                milestonesReached: 3,
+                blockers: ['Shader compilation crash', 'High system RAM usage'],
+                notes: 'Reliably reaches the interactive main menu and benchmark flythrough loader. World streaming currently triggers a device-removed error on 8GB VRAM cards.',
+                updated: '2026-12-12'
+            },
+            {
+                id: 'vp-neon-shim',
+                name: 'NeonShim',
+                layer: 'Recomp',
+                status: 'Boots',
+                verification: 'Self-Reported',
+                fps: 9.4,
+                gpu: 'Arc A770',
+                score: 38,
+                milestonesReached: 2,
+                blockers: ['Missing compute fallback', 'Audio thread desync'],
+                notes: 'Early experimental shim. Initializes renderer and displays splash frames before stalling on an unimplemented compute shader opcode.',
+                updated: '2026-12-10'
+            },
+            {
+                id: 'vp-miami-lite',
+                name: 'MiamiLite',
+                layer: 'CNF/Larp',
+                status: 'Unconfirmed',
+                fps: 22.1,
+                verification: 'Unconfirmed',
+                gpu: 'RX 6700 XT',
+                score: 49,
+                milestonesReached: 2,
+                blockers: ['Unverified telemetry', 'No reproducible log'],
+                notes: 'Submitted without matching hardware trace logs. Pending independent confirmation from at least one additional tester.',
+                updated: '2026-12-08'
+            }
+        ];
+
+        function getCustomProjects() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function getAllProjects() {
+            return [...SEED_PROJECTS, ...getCustomProjects()];
+        }
+
+        let activeStatusFilter = 'All';
+        let projects = getAllProjects();
+
+        // --- UI Helpers ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function statusToMilestones(status) {
+            switch (status) {
+                case 'In-Game': return 4;
+                case 'Menu': return 3;
+                case 'Boots': return 2;
+                default: return 1;
+            }
+        }
+
+        function getVerificationClasses(ver) {
+            if (ver === 'Verified') {
+                return 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
+            }
+            if (ver === 'Self-Reported') {
+                return 'bg-amber-500/10 text-amber-300 border-amber-500/30';
+            }
+            return 'bg-slate-500/10 text-slate-300 border-slate-500/30';
+        }
+
+        function getRankBadge(rank) {
+            if (rank <= 3) {
+                return `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-bold text-white bg-gradient-to-br from-purple-500 to-pink-500 shadow-md shadow-pink-900/40 shrink-0">#${rank}</span>`;
+            }
+            return `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-semibold text-slate-300 bg-white/5 border border-purple-500/20 shrink-0">#${rank}</span>`;
+        }
+
+        // --- Render KPI Pills ---
+        function updateKPIs() {
+            const total = projects.length;
+            const topScore = total ? Math.max(...projects.map(p => p.score)) : 0;
+            const verified = projects.filter(p => p.verification === 'Verified').length;
+            const avgFps = total ? (projects.reduce((acc, p) => acc + Number(p.fps), 0) / total) : 0;
+
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiTopScore').textContent = `${topScore}%`;
+            document.getElementById('kpiVerified').textContent = verified;
+            document.getElementById('kpiAvgFps').textContent = avgFps.toFixed(1);
+
+            const hasCustom = getCustomProjects().length > 0;
+            document.getElementById('clearCustomBtn').classList.toggle('hidden', !hasCustom);
+        }
+
+        // --- Render Centered Compact Tiles ---
+        function renderTiles() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filtered = projects.filter(p => {
+                const matchesStatus = activeStatusFilter === 'All' || p.status === activeStatusFilter;
+                const haystack = [
+                    p.name, p.layer, p.gpu, p.status, p.verification,
+                    p.notes || '', (p.blockers || []).join(' ')
+                ].join(' ').toLowerCase();
+                return matchesStatus && (!query || haystack.includes(query));
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'score') return b.score - a.score;
+                if (sortBy === 'fps') return b.fps - a.fps;
+                return a.name.localeCompare(b.name);
+            });
+
+            const listEl = document.getElementById('tilesList');
+            const emptyEl = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            listEl.innerHTML = filtered.map((p, i) => {
+                const rank = i + 1;
+                const reached = p.milestonesReached || statusToMilestones(p.status);
+
+                const milestoneHtml = MILESTONES.map((m, idx) => {
+                    const done = idx < reached;
+                    return `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono border ${
+                        done
+                            ? 'bg-purple-500/15 text-fuchsia-200 border-fuchsia-500/30'
+                            : 'bg-midnight/60 text-slate-500 border-purple-500/10'
+                    }">${done ? '✓' : '○'} ${m}</span>`;
+                }).join('');
+
+                const blockersHtml = (p.blockers && p.blockers.length)
+                    ? p.blockers.map(b => `<span class="px-2 py-0.5 rounded-md text-[11px] bg-pink-500/10 text-pink-200 border border-pink-500/20">${b}</span>`).join('')
+                    : `<span class="text-xs text-slate-500">None reported</span>`;
+
+                return `
+                <article class="glow-card bg-white/5 backdrop-blur-md border border-purple-500/20 hover:border-pink-500/40 rounded-2xl transition-all duration-200">
+                    <!-- Clickable Compact Header -->
+                    <button type="button" onclick="toggleTile('${p.id}')" class="w-full text-left p-4 sm:px-5 sm:py-4 focus:outline-none">
+                        <div class="flex items-center gap-3 sm:gap-3.5">
+                            ${getRankBadge(rank)}
+
+                            <div class="flex-1 min-w-0">
+                                <!-- Top line: Name + Tags -->
+                                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                    <h3 class="text-sm sm:text-base font-bold text-white truncate">${p.name}</h3>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono uppercase tracking-wide bg-purple-500/15 text-purple-200 border border-purple-500/25">
+                                        ${p.layer}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${getVerificationClasses(p.verification)}">
+                                        ${p.verification}
+                                    </span>
+                                </div>
+
+                                <!-- Bottom line: Metrics + Gradient Score Bar -->
+                                <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                                    <div class="flex items-center gap-3 text-xs font-mono shrink-0">
+                                        <span class="text-pink-300 font-semibold">${Number(p.fps).toFixed(1)} <span class="text-slate-500 font-normal">FPS</span></span>
+                                        <span class="text-slate-300 truncate max-w-[120px] sm:max-w-none">${p.gpu}</span>
+                                    </div>
+
+                                    <!-- Score Progress Bar -->
+                                    <div class="flex items-center gap-2 flex-1 min-w-[120px]">
+                                        <div class="flex-1 h-2 bg-midnight/90 rounded-full overflow-hidden border border-purple-500/15">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 transition-all duration-500" style="width: ${Math.min(100, Math.max(0, p.score))}%"></div>
+                                        </div>
+                                        <span class="text-xs font-mono font-bold text-white w-9 text-right">${p.score}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Chevron -->
+                            <svg id="chev-${p.id}" class="w-4 h-4 text-purple-300/70 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- Smooth Expandable Details -->
+                    <div id="drawer-${p.id}" class="tile-drawer">
+                        <div class="tile-drawer-inner">
+                            <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-purple-500/15 space-y-3">
+                                <!-- Milestones -->
+                                <div>
+                                    <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Milestones</p>
+                                    <div class="flex flex-wrap gap-1.5">${milestoneHtml}</div>
+                                </div>
+
+                                <!-- Known Blockers -->
+                                <div>
+                                    <p class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Known Blockers</p>
+                                    <div class="flex flex-wrap gap-1.5">${blockersHtml}</div>
+                                </div>
+
+                                <!-- Notes & Date -->
+                                <div class="bg-midnight/60 border border-purple-500/15 rounded-xl p-3">
+                                    <p class="text-xs text-slate-300 leading-relaxed">${p.notes || 'No technical notes provided.'}</p>
+                                    <p class="text-[10px] font-mono text-slate-500 mt-2">Last updated: ${p.updated || 'Unknown'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function toggleTile(id) {
+            const drawer = document.getElementById(`drawer-${id}`);
+            const chev = document.getElementById(`chev-${id}`);
+            if (!drawer) return;
+            const isOpen = drawer.classList.toggle('open');
+            chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        // --- Filter & Search Listeners ---
+        document.getElementById('searchInput').addEventListener('input', renderTiles);
+        document.getElementById('sortSelect').addEventListener('change', renderTiles);
+
+        document.querySelectorAll('.status-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                activeStatusFilter = pill.dataset.status;
+                document.querySelectorAll('.status-pill').forEach(p => {
+                    const active = p === pill;
+                    p.className = active
+                        ? 'status-pill px-3 py-1 rounded-full text-xs font-medium transition border bg-gradient-to-r from-purple-600/80 to-pink-600/80 text-white border-pink-400/40'
+                        : 'status-pill px-3 py-1 rounded-full text-xs font-medium transition border bg-white/5 text-slate-300 border-purple-500/20 hover:border-purple-400/40 hover:text-white';
+                });
+                renderTiles();
+            });
+        });
+
+        // --- Modal Controls ---
+        const modal = document.getElementById('reportModal');
+        function openModal() {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('openModalBtn').addEventListener('click', openModal);
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+        document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+
+        // --- Form Submission (localStorage) ---
+        document.getElementById('reportForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const blockersRaw = document.getElementById('inBlockers').value.trim();
+            const blockers = blockersRaw
+                ? blockersRaw.split(',').map(s => s.trim()).filter(Boolean)
+                : [];
+            const status = document.getElementById('inStatus').value;
+
+            const newEntry = {
+                id: 'custom-' + Date.now(),
+                name: document.getElementById('inName').value.trim(),
+                layer: document.getElementById('inLayer').value.trim(),
+                status,
+                verification: document.getElementById('inVerification').value,
+                gpu: document.getElementById('inGpu').value.trim(),
+                fps: parseFloat(document.getElementById('inFps').value),
+                score: Math.min(100, Math.max(0, parseInt(document.getElementById('inScore').value, 10))),
+                milestonesReached: statusToMilestones(status),
+                blockers,
+                notes: document.getElementById('inNotes').value.trim(),
+                updated: new Date().toISOString().slice(0, 10)
+            };
+
+            const custom = getCustomProjects();
+            custom.push(newEntry);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
+            } catch (err) {
+                console.error('Failed saving to localStorage:', err);
+            }
+
+            projects = getAllProjects();
+            updateKPIs();
+            renderTiles();
+            e.target.reset();
+            closeModal();
+            showToast(`Added "${newEntry.name}" to VI Pulse.`);
+        });
+
+        document.getElementById('clearCustomBtn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            projects = getAllProjects();
+            updateKPIs();
+            renderTiles();
+            showToast('Cleared custom local reports.');
+        });
+
+        // --- Initial Render ---
+        updateKPIs();
+        renderTiles();
+
+        // --- Live Release Elapsed Counter ---
+        // Calibrated to 2026-11-23T14:35:49Z (25d 04h 05m 11s before 2026-12-18T18:41:00Z / 8:41 PM EET)
+        const RELEASE_TIMESTAMP_MS = Date.parse('2026-11-23T14:35:49Z');
+
+        function updateElapsedCounter() {
+            const diffSec = Math.max(0, Math.floor((Date.now() - RELEASE_TIMESTAMP_MS) / 1000));
+            const days = Math.floor(diffSec / 86400);
+            const hours = Math.floor((diffSec % 86400) / 3600);
+            const minutes = Math.floor((diffSec % 3600) / 60);
+            const seconds = diffSec % 60;
+
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('elapsedDays').textContent = pad(days);
+            document.getElementById('elapsedHours').textContent = pad(hours);
+            document.getElementById('elapsedMinutes').textContent = pad(minutes);
+            document.getElementById('elapsedSeconds').textContent = pad(seconds);
+        }
+
+        updateElapsedCounter();
+        setInterval(updateElapsedCounter, 1000);
+    </script>
+</body>
+</html>
